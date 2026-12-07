@@ -2,15 +2,24 @@
 // Config: renovate.json5
 //
 // Purpose:
-//   Configures Renovate Bot to keep NuGet and .NET SDK
-//   dependencies up to date via automated PRs.
+//   Configures the Mend Renovate GitHub App to keep NuGet,
+//   .NET SDK, and GitHub Actions dependencies up to date
+//   via automated PRs.
 //
 // Features:
 //   - Groups minor/patch NuGet updates into a single PR
 //   - Separates major NuGet bumps for careful review
 //   - Updates .NET SDK (global.json) and .NET tools manifest
+//   - Runs monthly (first day of the month, before 04:00 UTC)
 //   - Uses package sources from NuGet.config
-//   - Authenticates GitHub Packages via build-renovate.yml
+//   - Authenticates GitHub Packages via a Mend app secret
+//
+// Requirements:
+//   - Mend Renovate GitHub App installed for this repository
+//     (https://github.com/apps/renovate)
+//   - Secret GITHUB_PACKAGES_TOKEN (classic PAT with read:packages)
+//     defined for the org or repository in the Mend developer
+//     portal (https://developer.mend.io)
 // ============================================================
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
@@ -19,6 +28,10 @@
   "extends": [
     "config:recommended"
   ],
+
+  // Run monthly; security updates (vulnerabilityAlerts) ignore the schedule
+  "timezone": "Etc/UTC",
+  "schedule": ["* 0-3 1 * *"],
 
   // Require manual merging for every Renovate PR
   "automerge": false,
@@ -39,8 +52,18 @@
   "branchPrefix": "renovate/",
 
   // Renovate reads package sources from NuGet.config.
-  // build-renovate.yml adds hostRules for GitHub Packages (nuget.pkg.github.com)
-  // using the Renovate token, so no credentials belong in this file.
+  // The GitHub App token cannot read GitHub Packages, so the NuGet feed is
+  // authenticated with a secret stored in the Mend developer portal.
+  // Never put a plain token into this file.
+  "hostRules": [
+    {
+      "description": "Authenticate the GitHub Packages NuGet feed",
+      "hostType": "nuget",
+      "matchHost": "https://nuget.pkg.github.com/",
+      "username": "renovate",
+      "password": "{{ secrets.GITHUB_PACKAGES_TOKEN }}"
+    }
+  ],
 
   // --------------------------------------------------------
   // Package rules

@@ -13,8 +13,8 @@
 #   - Updates authors, company, and license year
 #   - Enables the GitHub workflows (removes the template repository guard)
 #   - Removes the blueprint section from README.md
-#   - Optionally creates the GitHub environment and allows GitHub Actions
-#     to create pull requests (Renovate) via the GitHub CLI (gh)
+#   - Optionally creates the GitHub environment and restricts the default
+#     GitHub Actions token to read-only via the GitHub CLI (gh)
 #   - Deletes this script
 #
 # Usage:
@@ -277,10 +277,10 @@ if [ "$CONFIGURE_GITHUB" = true ]; then
     gh api -X PUT "repos/${SLUG}/environments/${ENV_PATH}" --silent ||
       warn "Could not create environment '${ENVIRONMENT}'."
 
-    info "Allowing GitHub Actions to create pull requests (Renovate)"
+    info "Restricting the default GitHub Actions token (read-only, no PR approvals)"
     gh api -X PUT "repos/${SLUG}/actions/permissions/workflow" \
       -f default_workflow_permissions=read \
-      -F can_approve_pull_request_reviews=true --silent ||
+      -F can_approve_pull_request_reviews=false --silent ||
       warn "Could not update the Actions workflow permissions."
   fi
 fi
@@ -306,6 +306,7 @@ Done. ${NAME} is ready.
 Next steps:
   - Review the changes: git status && git diff
   - Commit and push: git add -A && git commit -m "Initialize ${NAME} from ${TEMPLATE_NAME}" && git push
-  - Optional: add the secret RENOVATE_TOKEN (GitHub App token or PAT) for Renovate
+  - Install the Mend Renovate GitHub App (https://github.com/apps/renovate) for ${SLUG}
+  - Add the Renovate secret GITHUB_PACKAGES_TOKEN (PAT with read:packages) at https://developer.mend.io
   - Protect 'main' and require the "PR Validation" checks
 EOF

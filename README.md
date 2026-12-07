@@ -28,7 +28,7 @@ The script
 - points the GitHub Packages NuGet source to the repository owner,
 - updates the license year and the `Directory.Build.props` metadata,
 - enables the workflows (they are skipped in the template repository itself),
-- optionally creates the GitHub environment and allows GitHub Actions to create pull requests (Renovate) via `gh`,
+- optionally creates the GitHub environment and restricts the default Actions token to read-only via `gh`,
 - removes this section from the README and finally deletes itself.
 
 Review and commit the changes afterwards.
@@ -69,15 +69,27 @@ The workflows in [`.github/workflows`](.github/workflows) use the reusable workf
 | ---------------- | ------------------------------------------ | ------------------------------------------------------------------------- |
 | `pr.yml`         | Pull requests to `main`                    | Lint, license check, test, build, and package (no uploads)                |
 | `deployment.yml` | Push to `main` (source changes), manual    | GitVersion, build, publish NuGet to GitHub Packages, tag `v<version>`     |
-| `nightly.yml`    | Daily 02:00 UTC, monthly Renovate, manual  | Lint, test, and NuGet audit on `main`; Renovate dependency updates        |
+| `nightly.yml`    | Daily 02:00 UTC, manual                    | Lint, test, and NuGet audit on `main`                                     |
 
 Repository settings:
 
 - Environment `Blueprint.Dotnet` (used by publishing and tagging; add protection rules if needed).
-- Optional secret `RENOVATE_TOKEN` (GitHub App token or PAT). Without it Renovate uses `GITHUB_TOKEN`
-  and its pull requests do not trigger the PR validation.
-- "Allow GitHub Actions to create and approve pull requests" when Renovate runs with `GITHUB_TOKEN`.
 - Branch protection on `main` requiring the `PR Validation` checks.
+
+## Dependency Updates
+
+Dependencies are updated by the [Mend Renovate GitHub App](https://github.com/apps/renovate) using
+[`renovate.json5`](renovate.json5): monthly on the first day of the month, security updates
+immediately. No workflow or `RENOVATE_TOKEN` secret is needed.
+
+1. Install the Renovate app for this repository. It skips onboarding because `renovate.json5` exists.
+2. In the [Mend developer portal](https://developer.mend.io), add the secret `GITHUB_PACKAGES_TOKEN`
+   (organization or repository level): a classic PAT with `read:packages`. Renovate uses it to read the
+   private GitHub Packages NuGet feed from [`NuGet.config`](NuGet.config).
+3. Optional: enable Dependabot alerts so Renovate can open security PRs (`vulnerabilityAlerts`).
+
+Because the app opens the pull requests, they trigger the `PR Validation` workflow. The app can
+also update `.github/workflows`.
 
 ## Versioning
 
