@@ -1,0 +1,99 @@
+# =============================================================================
+# Workflow: nightly.yml
+#
+# Purpose:
+#   Nightly validation for Blueprint.Dotnet.
+#
+# Supports:
+#   - GitHub-hosted runners
+#   - Self-hosted Linux runners (runsOn input of the reusable workflows)
+#
+# Features:
+#   - Lint, test, NuGet audit, and build on main
+#   - Renovate dependency updates
+#   - No package publishing or deployment
+#
+# Triggers:
+#   - Nightly: scheduled validation on main (02:00 UTC)
+#   - Monthly: Renovate on the first day of the month (03:00 UTC)
+#   - Manual: validation with optional Renovate run
+#
+# Secrets:
+#   - RENOVATE_TOKEN (optional) — GitHub App token or PAT for Renovate.
+#     Without it Renovate uses GITHUB_TOKEN; its PRs then do not trigger
+#     the PR validation workflow and cannot update .github/workflows.
+#
+# Templates:
+#   - Neskatin/Workflows@v2.0.0
+# =============================================================================
+
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # nightly validation
+    - cron: "0 3 1 * *" # monthly Renovate
+  workflow_dispatch:
+    inputs:
+      runRenovate:
+        description: "Run Renovate"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ============================================================
+  # Nightly Validation
+  # Includes lint, tests, NuGet audit, and build.
+  # Does not publish packages or deploy artifacts.
+  # ============================================================
+  validation:
+    name: "Nightly: Validation"
+    if: github.repository != 'Neskatin/Blueprint.Dotnet' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 2 * * *') # blueprint-guard
+    uses: Neskatin/Workflows/.github/workflows/build-dotnet.yml@v2.0.0
+    with:
+      rootDirectory: .
+      lint: true
+      test: true
+      testRunner: mtp
+      nugetLockFile: true
+      nugetAuditEnabled: true
+      nugetAuditMode: direct
+      nugetAuditFailBuild: true
+      nugetAuditLevel: high
+      publishTargets: "[]"
+      publishArtifacts: false
+      artifactSuffix: _nightly
+
+  # ============================================================
+  # Renovate
+  # Runs dependency update discovery for the current repository.
+  # Runs monthly or when enabled for a manual run.
+  # Runs independently from nightly validation.
+  # ============================================================
+  renovate:
+    name: "Nightly: Renovate"
+    if: github.repository != 'Neskatin/Blueprint.Dotnet' && github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && github.event.schedule == '0 3 1 * *') || (github.event_name == 'workflow_dispatch' && inputs.runRenovate)) # blueprint-guard
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      packages: read
+    uses: Neskatin/Workflows/.github/workflows/build-renovate.yml@v2.0.0
+    with:
+      nodeVersion: "24.x"
+      packageManager: npm
+      renovateVersion: latest
+      configFileNames: renovate.json5
+      onboarding: false
+      requireConfig: required
+      logLevel: info
+    secrets:
+      token: ${{ secrets.RENOVATE_TOKEN }}

@@ -1,4 +1,4 @@
-# Change Log Example Project
+# Change Log - Blueprint.Dotnet
 
 All notable changes to this project will be documented in this file.
 
