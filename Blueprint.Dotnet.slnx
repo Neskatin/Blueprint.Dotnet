@@ -14,6 +14,7 @@
     <File Path="GitVersion.yml" />
     <File Path="global.json" />
     <File Path="LICENSE" />
+    <File Path="Makefile" />
     <File Path="nuget-allowed-types.json" />
     <File Path="nuget-file-mappings.json" />
     <File Path="nuget-ignored-packages.json" />

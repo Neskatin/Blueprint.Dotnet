@@ -11,6 +11,10 @@ insert_final_newline = true
 trim_trailing_whitespace = true
 max_line_length = 120
 
+# Makefiles require tab-indented recipes
+[Makefile]
+indent_style = tab
+
 # XML project files
 [*.{csproj,vbproj,vcxproj,vcxproj.filters,proj,projitems,shproj}]
 indent_size = 2

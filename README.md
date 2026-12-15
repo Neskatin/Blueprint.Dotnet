@@ -45,6 +45,24 @@ Review and commit the changes afterwards.
   dotnet nuget update source GitHub -u <github-user> -p <PAT with read:packages> --store-password-in-clear-text
   ```
 
+### Make Targets
+
+Common commands are available via `make` (run `make help` for the full list):
+
+| Target          | Description                                              |
+| --------------- | -------------------------------------------------------- |
+| `make restore`  | Restore local tools and NuGet packages                   |
+| `make build`    | Build the solution (`CONFIGURATION=Release` to override) |
+| `make test`     | Run all tests                                            |
+| `make coverage` | Run tests with coverage and generate an HTML report      |
+| `make format`   | Apply code formatting                                    |
+| `make lint`     | Verify formatting without changing files                 |
+| `make license`  | Check NuGet package licenses                             |
+| `make outdated` | List outdated NuGet packages                             |
+| `make version`  | Show the GitVersion-calculated version                   |
+| `make clean`    | Clean build output and test results                      |
+| `make check`    | Run all pre-PR checks: build, test, lint, license       |
+
 ### Build and Test
 
 ```bash
