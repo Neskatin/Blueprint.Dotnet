@@ -68,7 +68,7 @@ dotnet format
 Also run the license check if you added/update any package:
 
 ```bash
-dotnet tool run nuget-license -i Blueprint.Dotnet.slnx --include-transitive --allowed-license-types license-whitelist.json --error-only --ignored-packages license-ignore.json --licenseurl-to-license-mappings license-url-mapping.json --licensefile-to-license-mappings license-file-mapping.json --override-package-information license-overwride.json
+dotnet tool run nuget-license -i Blueprint.Dotnet.slnx --include-transitive --allowed-license-types nuget-allowed-types.json --error-only --ignored-packages nuget-ignored-packages.json --licenseurl-to-license-mappings nuget-url-mappings.json --licensefile-to-license-mappings nuget-file-mappings.json --override-package-information nuget-package-overrides.json
 ```
 
 Summarize what changed, what was tested, and any risks or follow-up work.

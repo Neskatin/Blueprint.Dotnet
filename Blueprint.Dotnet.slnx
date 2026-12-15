@@ -14,11 +14,11 @@
     <File Path="GitVersion.yml" />
     <File Path="global.json" />
     <File Path="LICENSE" />
-    <File Path="license-file-mapping.json" />
-    <File Path="license-ignore.json" />
-    <File Path="license-overwride.json" />
-    <File Path="license-url-mapping.json" />
-    <File Path="license-whitelist.json" />
+    <File Path="nuget-allowed-types.json" />
+    <File Path="nuget-file-mappings.json" />
+    <File Path="nuget-ignored-packages.json" />
+    <File Path="nuget-package-overrides.json" />
+    <File Path="nuget-url-mappings.json" />
     <File Path="NuGet.config" />
     <File Path="README.md" />
     <File Path="renovate.json5" />

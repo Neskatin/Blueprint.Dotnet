@@ -240,7 +240,7 @@ info "Replacing template values"
 replace_everywhere "$TEMPLATE_URL" "$URL"
 replace_everywhere "nuget.pkg.github.com/${TEMPLATE_OWNER}/" "nuget.pkg.github.com/${OWNER}/"
 replace_everywhere "$TEMPLATE_DESCRIPTION" "$DESCRIPTION"
-replace_literal "$TEMPLATE_PACKAGE_PATTERN" "$PACKAGE_PATTERN" NuGet.config license-ignore.json README.md
+replace_literal "$TEMPLATE_PACKAGE_PATTERN" "$PACKAGE_PATTERN" NuGet.config nuget-ignored-packages.json README.md
 replace_literal "environment: ${TEMPLATE_NAME}" "environment: ${ENVIRONMENT}" .github/workflows/*.yml
 replace_literal "Environment \`${TEMPLATE_NAME}\`" "Environment \`${ENVIRONMENT}\`" README.md
 replace_everywhere "$TEMPLATE_NAME" "$NAME"
