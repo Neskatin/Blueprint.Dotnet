@@ -21,7 +21,16 @@
 #   ./setup.sh                      # interactive, defaults from folder name, git remote, git config
 #   ./setup.sh --name My.Project --description "My project" --yes
 #   ./setup.sh --help
+#
+#   Execute the script, do not source it ("source setup.sh" / ". setup.sh"):
+#   sourcing runs it in your current shell, where "exit" closes the terminal.
 # =============================================================================
+
+# Refuse to run when sourced: "exit" and "set -e" would kill the calling shell.
+if [ "${BASH_SOURCE[0]}" != "$0" ]; then
+  printf '\033[1;31merror:\033[0m Do not source setup.sh. Run it instead: ./setup.sh %s\n' "$*" >&2
+  return 1
+fi
 
 set -euo pipefail
 
