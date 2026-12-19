@@ -3,23 +3,23 @@
   "isRoot": true,
   "tools": {
     "nuget-license": {
-      "version": "3.0.9",
+      "version": "4.0.21",
       "commands": [
         "nuget-license"
       ],
       "rollForward": false
     },
-    "dotnet-consolidate": {
-      "version": "4.2.0",
+    "gitversion.tool": {
+      "version": "7.0.2",
       "commands": [
-        "dotnet-consolidate"
+        "dotnet-gitversion"
       ],
       "rollForward": false
     },
-    "gitversion.tool": {
-      "version": "5.12.0",
+    "dotnet-reportgenerator-globaltool": {
+      "version": "5.6.3",
       "commands": [
-        "dotnet-gitversion"
+        "reportgenerator"
       ],
       "rollForward": false
     }
