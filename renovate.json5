@@ -65,6 +65,14 @@
     }
   ],
 
+  // blueprint:start
+  // The template keeps its workflows disabled (*.yml.disabled); update them anyway.
+  // setup.sh removes this block.
+  "github-actions": {
+    "managerFilePatterns": ["/^\\.github/workflows/.+\\.yml\\.disabled$/"]
+  },
+  // blueprint:end
+
   // --------------------------------------------------------
   // Package rules
   // --------------------------------------------------------

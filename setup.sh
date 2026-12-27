@@ -11,7 +11,7 @@
 #   - Renames Blueprint.Dotnet.slnx to <ProjectName>.slnx
 #   - Points the GitHub Packages NuGet source to the repository owner
 #   - Updates authors, company, and license year
-#   - Enables the GitHub workflows (removes the template repository guard)
+#   - Enables the GitHub workflows (renames *.yml.disabled to *.yml)
 #   - Removes the blueprint section from README.md
 #   - Optionally creates the GitHub environment and restricts the default
 #     GitHub Actions token to read-only via the GitHub CLI (gh)
@@ -95,6 +95,15 @@ replace_everywhere() {
   [ "$from" != "$to" ] || return 0
   mapfile -t files < <(files_containing "$from")
   replace_literal "$from" "$to" "${files[@]}"
+}
+
+# Rename a file, keeping the git index in sync if it is tracked.
+rename_file() {
+  if git ls-files --error-unmatch "$1" >/dev/null 2>&1; then
+    git mv "$1" "$2"
+  else
+    mv "$1" "$2"
+  fi
 }
 
 # Read a value interactively with a default.
@@ -223,18 +232,15 @@ EOF
 ask_yes_no "Apply?" y || die "Aborted. Nothing was changed."
 
 # ------------------------------------------------------------
-# 1. Enable workflows (remove the template repository guard)
+# 1. Enable workflows (<name>.yml.disabled -> <name>.yml)
 # ------------------------------------------------------------
 info "Enabling GitHub workflows"
-GUARD="github.repository != '${TEMPLATE_SLUG}'"
-for wf in .github/workflows/*.yml; do
-  GUARD="$GUARD" perl -ni -e '
-    next if /^\s*if:\s*\Q$ENV{GUARD}\E\s*# blueprint-guard\s*$/;
-    s/\Q$ENV{GUARD}\E && //;
-    s/\s*# blueprint-guard\s*$/\n/;
-    print;
-  ' "$wf"
+for wf in .github/workflows/*.yml.disabled; do
+  [ -e "$wf" ] || continue
+  rename_file "$wf" "${wf%.disabled}"
 done
+# Drop the template-only Renovate block that covers the disabled files
+perl -0pi -e 's|[ \t]*// blueprint:start.*?// blueprint:end\n\n?||s' renovate.json5
 
 # ------------------------------------------------------------
 # 2. README: remove the blueprint section
@@ -246,6 +252,7 @@ perl -0pi -e 's/<!-- blueprint:start -->.*?<!-- blueprint:end -->\n//s' README.m
 # 3. Replace template values (most specific first)
 # ------------------------------------------------------------
 info "Replacing template values"
+replace_everywhere ".yml.disabled" ".yml"
 replace_everywhere "$TEMPLATE_URL" "$URL"
 replace_everywhere "nuget.pkg.github.com/${TEMPLATE_OWNER}/" "nuget.pkg.github.com/${OWNER}/"
 replace_everywhere "$TEMPLATE_DESCRIPTION" "$DESCRIPTION"
@@ -258,11 +265,7 @@ replace_everywhere "$TEMPLATE_NAME" "$NAME"
 # 4. Solution file
 # ------------------------------------------------------------
 info "Renaming ${TEMPLATE_NAME}.slnx -> ${NAME}.slnx"
-if git ls-files --error-unmatch "${TEMPLATE_NAME}.slnx" >/dev/null 2>&1; then
-  git mv "${TEMPLATE_NAME}.slnx" "${NAME}.slnx"
-else
-  mv "${TEMPLATE_NAME}.slnx" "${NAME}.slnx"
-fi
+rename_file "${TEMPLATE_NAME}.slnx" "${NAME}.slnx"
 
 # ------------------------------------------------------------
 # 5. Package metadata and license
@@ -314,7 +317,7 @@ Done. ${NAME} is ready.
 
 Next steps:
   - Review the changes: git status && git diff
-  - Commit and push: git add -A && git commit -m "Initialize ${NAME} from ${TEMPLATE_NAME}" && git push
+  - Commit and push: git add -A && git commit -m "Initialize ${NAME} from ${TEMPLATE_NAME}" && git push -u origin HEAD
   - Install the Mend Renovate GitHub App (https://github.com/apps/renovate) for ${SLUG}
   - Add the Renovate secret GITHUB_PACKAGES_TOKEN (PAT with read:packages) at https://developer.mend.io
   - Protect 'main' and require the "PR Validation" checks
