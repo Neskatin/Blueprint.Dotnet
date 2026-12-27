@@ -33,9 +33,10 @@ instructions, so you can start writing code right away.
 ### Create a new project
 
 1. Click **Use this template** on [GitHub](https://github.com/Neskatin/Blueprint.Dotnet) and create your repository.
-2. Clone the new repository and run the setup script from its root:
+2. Clone the new repository, create a branch, and run the setup script from its root:
 
    ```bash
+   git switch -c setup
    ./setup.sh
    ```
 
@@ -48,11 +49,11 @@ instructions, so you can start writing code right away.
 
    Run `./setup.sh --help` for all options. Execute the script, do not `source` it.
 
-3. Review the changes, then commit and push:
+3. Review the changes, commit and push, then open a pull request. PR Validation runs on it right away:
 
    ```bash
    git status && git diff
-   git add -A && git commit -m "Initialize My.Project from Blueprint.Dotnet" && git push
+   git add -A && git commit -m "Initialize My.Project from Blueprint.Dotnet" && git push -u origin HEAD
    ```
 
 ### What `setup.sh` does
@@ -61,7 +62,8 @@ instructions, so you can start writing code right away.
 - Renames `Blueprint.Dotnet.slnx` to `<ProjectName>.slnx`
 - Points the GitHub Packages NuGet source to the owner of your repository
 - Updates authors, company, and the license year
-- Enables the GitHub workflows (they are disabled in the template repository itself)
+- Enables the GitHub workflows by renaming `.github/workflows/*.yml.disabled` to `*.yml`
+  (GitHub ignores the disabled files, so nothing runs before setup)
 - Removes this section from the README
 - Optionally, with the GitHub CLI (`gh`): creates the GitHub environment for
   publishing and sets the default GitHub Actions token to read-only
@@ -180,9 +182,9 @@ All workflows use the reusable workflows from
 
 | Workflow                                            | Trigger                                    | What it does                                                         |
 |-----------------------------------------------------|--------------------------------------------|----------------------------------------------------------------------|
-| [PR Validation](.github/workflows/pr.yml)           | Pull requests to `main`, manual            | Lint, test, build, and pack (no publishing)                          |
-| [Nightly](.github/workflows/nightly.yml)            | Daily at 02:00 UTC on `main`, manual       | Lint, test, build, and NuGet Audit (fails on high vulnerabilities)   |
-| [Deployment](.github/workflows/deployment.yml)      | Push to `main` with changes in `src/` etc. | Version, pack, publish to GitHub Packages, tag `v<version>` and `latest` |
+| [PR Validation](.github/workflows/pr.yml.disabled)           | Pull requests to `main`, manual            | Lint, test, build, and pack (no publishing)                          |
+| [Nightly](.github/workflows/nightly.yml.disabled)            | Daily at 02:00 UTC on `main`, manual       | Lint, test, build, and NuGet Audit (fails on high vulnerabilities)   |
+| [Deployment](.github/workflows/deployment.yml.disabled)      | Push to `main` with changes in `src/` etc. | Version, pack, publish to GitHub Packages, tag `v<version>` and `latest` |
 
 Publishing and tagging run in the GitHub Environment `Blueprint.Dotnet`. Add protection
 rules there if releases need an approval.

@@ -52,7 +52,7 @@ jobs:
   # ============================================================
   version:
     name: "Deployment: Version"
-    if: github.repository != 'Neskatin/Blueprint.Dotnet' && github.ref == 'refs/heads/main' # blueprint-guard
+    if: github.ref == 'refs/heads/main'
     uses: Neskatin/Workflows/.github/workflows/build-version.yml@v1.0.1
     with:
       rootDirectory: .

@@ -25,9 +25,9 @@
     <File Path="renovate.json5" />
   </Folder>
   <Folder Name="/workflows/">
-    <File Path=".github\workflows\deployment.yml" />
-    <File Path=".github\workflows\nightly.yml" />
-    <File Path=".github\workflows\pr.yml" />
+    <File Path=".github\workflows\deployment.yml.disabled" />
+    <File Path=".github\workflows\nightly.yml.disabled" />
+    <File Path=".github\workflows\pr.yml.disabled" />
   </Folder>
   <Folder Name="/src/">
     <File Path="src\Directory.Build.props" />
